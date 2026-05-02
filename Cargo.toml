@@ -1,0 +1,39 @@
+[package]
+name = "task_system"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+
+[[bin]]
+name = "task_system"
+path = "./src/bin/main.rs"
+
+[dependencies]
+esp-hal = { version = "~1.1.0", features = ["defmt", "esp32c3", "unstable"] }
+
+esp-rtos = { version = "0.3.0", features = ["defmt", "embassy", "esp32c3"] }
+
+defmt = "1.0.1"
+esp-bootloader-esp-idf = { version = "0.5.0", features = ["defmt", "esp32c3"] }
+
+embassy-executor = { version = "0.10.0", features = ["defmt"] }
+embassy-time = { version = "0.5.0", features = ["defmt", "generic-queue-8"] }
+panic-rtt-target = { version = "0.2.0", features = ["defmt"] }
+rtt-target = { version = "0.6.2", features = ["defmt"] }
+
+critical-section = "1.2.0"
+droste-task = { git = "https://git.disroot.org/droste/droste-task.git", rev = "ada171509a", version = "0.0.0" }
+mutex = { version = "1.0.2" }
+static_cell = "2.1.1"
+
+# For fine tuning these settings, please refer to https://doc.rust-lang.org/cargo/reference/profiles.html
+[profile.dev]
+# The default debug profile is too slow and too big for resource-constrained devices.
+# Always build with some optimizations enabled.
+opt-level = "s"
+
+[profile.release]
+opt-level = "s"
+debug = 2  # prefer slower builds but better debugging experience
+lto = "fat"
+codegen-units = 1  # LLVM can perform better optimizations using a single thread
